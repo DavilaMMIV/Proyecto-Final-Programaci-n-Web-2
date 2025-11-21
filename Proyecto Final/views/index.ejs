@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="estilos.css">
+    <title>Proyecto Final</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1 id="titulo">Listar usuarios</h1>
+        <!--Boton para agreagr un Usuario mediante un modal-->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+            <button onclick="document.getElementById('addModal').showModal()" class="btn-add">Agregar Usuario</button>
+        </div>
+        <!--Tabla que mostrara los usuario registrados-->
+        <table id="titulo">
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Acciones</th>
+            </tr>
+            <!--Recorre todos los usuarios que se encuentren en el arreglo-->
+            <% users.forEach(user=>{ %>
+                <tr>
+                    <!--Se imprime el valor directamente en el htlm-->
+                    <td>
+                        <%= user.id %>
+                    </td>
+                    <td>
+                        <%= user.name %>
+                    </td>
+                    <td>
+                        <%= user.email %>
+                    </td>
+                    <td>
+                        <!--Boton de editar llama a una funcion y se muestra mediante un modal, se llena los valores
+                        para llenar el modal-->
+                        <a href="#"
+                            onclick="openEditModal('<%= user.id %>', '<%= user.name %>', '<%= user.email %>'); return false;"
+                            class="action-link">Editar</a>
+                        <!--Para borrar un usuario se crea una ruta para poder eliminarlo de MySQL-->
+                        <a href="/delete/<%= user.id %>" class="action-link delete">Eliminar</a>
+                    </td>
+                </tr>
+                <% });%>
+        </table>
+    </div>
+
+    <!--Se abre un modal al momento de presionar el boton de Agregar Usuario-->
+    <dialog id="addModal">
+        <h2 id="titulo">Agregar Usuario</h2>
+        <!--Hace un post a la ruta /add y asi poder insertar el usuario en MySQL-->
+        <form action="/add" method="post">
+            <div class="form-group">
+                <label for="addName">Nombre:</label>
+                <!--Manda al servidor la informacion evitando que se queden espacios vacios-->
+                <input type="text" name="name" id="addName" required>
+            </div>
+            <div class="form-group">
+                <label for="addEmail">Correo:</label>
+                <input type="email" name="email" id="addEmail" required>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-add">Agregar</button>
+                <!--Cierra el modal sin enviar nada -->
+                <button type="button" onclick="document.getElementById('addModal').close()" class="btn-add"
+                    style="background: #999;">Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="editModal">
+        <h2 id="titulo">Editar Usuario</h2>
+        <form id="editForm" method="post">
+            <!--Se ingresan los nuevos datos para el que se va a editar-->
+            <div class="form-group">
+                <label for="editName">Nombre:</label>
+                <input type="text" name="name" id="editName" required>
+            </div>
+            <div class="form-group">
+                <label for="editEmail">Correo:</label>
+                <input type="email" name="email" id="editEmail" required>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+                <!--Se envia el formulario al backend usando action-->
+                <button type="submit" class="btn-add">Actualizar</button>
+                <!--EL boton de cancelar cierra el modal sin eviar nada-->
+                <button type="button" onclick="document.getElementById('editModal').close()" class="btn-add"
+                    style="background: #999;">Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        //Funcion que recibe los datos del ususario para que el modal editar fucione
+        function openEditModal(id, name, email) {
+            //Se obtienen los elementos del DOM 
+            const modal = document.getElementById('editModal');
+            const form = document.getElementById('editForm');
+            const nameInput = document.getElementById('editName');
+            const emailInput = document.getElementById('editEmail');
+
+            // Cambia ka ruta del fomulario
+            form.action = `/update/${id}`;
+
+            // Se rellenan los inpurs 
+            nameInput.value = name;
+            emailInput.value = email;
+
+            //Se abre el modal
+            modal.showModal();
+        }
+    </script>
+</body>
+
+</html>
